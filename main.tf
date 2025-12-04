@@ -11,7 +11,7 @@ resource "aws_vpc" "myapp-vpc" {
 
     cidr_block = var.vpc_cidr_block
     tags = {
-        Name: "${var.env_prefix}-vpc"
+        Name= "${var.env_prefix}-vpc"
 
     }
 
@@ -25,7 +25,7 @@ resource "aws_subnet" "myapp-subnet-1" {
 
         tags = {
 
-            Name: "${var.env_prefix}-subnet-1"
+            Name= "${var.env_prefix}-subnet-1"
         }
 }
 
@@ -38,7 +38,7 @@ resource "aws_route_table" "myapp-route-table" {
     }
 
     tags = {
-        Name: "${var.env_prefix}-rtb"
+        Name= "${var.env_prefix}-rtb"
     }
   
 }
@@ -47,7 +47,7 @@ resource "aws_internet_gateway" "myapp-igw" {
     vpc_id = aws_vpc.myapp-vpc.id
 
     tags = {
-        Name: "${var.env_prefix}-igw"
+        Name= "${var.env_prefix}-igw"
     }
 }
 
@@ -81,13 +81,13 @@ resource "aws_security_group" "myapp-sg" {
 
         from_port = 0
         to_port = 0
-        protocol = "TCP"
+        protocol = "-1"
         cidr_blocks = ["0.0.0.0/0"]
       }
 
      tags = {
 
-        Name: "${var.env_prefix}-sg"
+        Name= "${var.env_prefix}-sg"
      }
   }
 
@@ -124,9 +124,19 @@ resource "aws_instance" "myapp-server" {
     associate_public_ip_address = true
     key_name = aws_key_pair.ssh-key.id
 
+    user_data = <<EOF
+                        #!/bin/bash
+                        sudo yum update -y && sudo yum install -y docker
+                        sudo systemctl start docker
+                        sudo usermod -aG docker ec2-user
+                        docker run -p 8080:80 nginx
+
+                  EOF
+
+    user_data_replace_on_change = true
     tags = {
 
-        Name: "${var.env_prefix}-ec2"
+        Name= "${var.env_prefix}-ec2"
     }
 
   }
