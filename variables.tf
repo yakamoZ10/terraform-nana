@@ -26,4 +26,5 @@ variable env_prefix {
 variable "my_public_key" {
 
  type = string 
+
 }
