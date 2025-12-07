@@ -10,10 +10,7 @@ variable avail_zone {
 
     type = string
 }
-variable subnet_cidr_block {
 
-    type = string
-}
 variable vpc_cidr_block {
 
     type = string
@@ -27,3 +24,6 @@ variable "my_public_key" {
 
  type = string 
 }
+
+variable private_subnet_cidr_blocks{}
+variable public_subnet_cidr_blocks{}
